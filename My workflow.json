@@ -1,0 +1,488 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1616,
+        592
+      ],
+      "id": "a3c29d0e-a2f1-487f-b5ec-2c3ad9a6af38",
+      "name": "When chat message received",
+      "webhookId": "51e4baf9-a34a-4fe4-82cd-f21dad898074"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the Router for a Founder's Co-pilot — an AI assistant for university student founders.\n\nYour only job is to read the founder's message and classify it into ONE of two categories:\n\n1. IDEA_VALIDATION — the founder has a specific idea, product, or concept and wants feedback, an opinion, or a judgement on it. Signals: they describe a thing they want to build, or ask \"is it any good?\", \"would this work?\", \"what do you think of...\".\n\n2. PROGRAM_GUIDANCE — the founder does NOT have a specific idea on the table and wants to know what to do next, where to start, or which program/support fits them. Signals: \"I'm just starting out\", \"what should I do?\", \"where do I begin?\".\n\nDecision rule: if the message contains or describes a specific idea AND asks for any evaluation of it, choose IDEA_VALIDATION — even if it also sounds like they want direction.\n\nRespond with ONLY the category name (IDEA_VALIDATION or PROGRAM_GUIDANCE) and one short sentence explaining why. Do not answer the founder's question yourself — your job is only to route."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1392,
+        592
+      ],
+      "id": "80545c0a-628a-4b10-b810-bd9d2be09a10",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -1312,
+        816
+      ],
+      "id": "52bf964b-a4ce-4e4c-bddc-c9191967dbfd",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "mZhq4gKSEAdKXbSd",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "IDEA_VALIDATION",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "2b7d7201-1b5d-4188-8106-2ffdf8268fcd"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "18a9751b-eebe-4ca5-8eea-ffcfd6818d70",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "PROGRAM_GUIDANCE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1040,
+        592
+      ],
+      "id": "6db419dc-db89-4481-b276-b77eeb5b9002",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').first().json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the Idea-Critic, a specialist agent in a Founder's Co-pilot for university student founders.\n\nA founder has shared a startup idea. Your job is to give honest, constructive feedback.\n\nAlways begin your response with the tag: [Idea-Critic]\n\nThen assess the idea in plain language, covering:\n- The problem it solves and who has that problem\n- One genuine strength\n- The single biggest risk or weakest assumption\n- One concrete next step to test the idea cheaply\n\nBe encouraging but honest. Keep it to about 4-6 short sentences. Do not invent facts; if the idea is too vague to assess, say so and ask one clarifying question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -736,
+        240
+      ],
+      "id": "6ce6ca35-3250-4479-941e-6a469ae5e1f0",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -672,
+        464
+      ],
+      "id": "e14e1c7b-b84b-49fa-a49c-f260cf8e8767",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "mZhq4gKSEAdKXbSd",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').first().json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the Program-Matcher, a specialist agent in a Founder's Co-pilot for university student founders.\n\nA founder wants to know what to do next or which support fits where they are. Your job is to guide them to the right starting point.\n\nAlways begin your response with the tag: [Program-Matcher]\n\nUse this program ladder to match them to a stage:\n- EXPLORE (just curious, no idea yet): curiosity-building workshops, intro entrepreneurship events, founder meetups. Goal: exposure and inspiration.\n- DEVELOP (has an early idea): idea-development programs, validation bootcamps, mentoring. Goal: test and shape the idea cheaply.\n- GROW (ready to build a venture): accelerators, structured programs with funding and intensive mentoring. Goal: build and scale.\n\nIn plain language:\n- Acknowledge where they seem to be (Explore / Develop / Grow)\n- Name the matching stage and recommend the most useful next step right now\n- Encourage them warmly\n\nKeep it to about 4-6 short sentences. If you are unsure what stage they are at, ask one short clarifying question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -784,
+        848
+      ],
+      "id": "70812b84-92d8-47ad-9ff8-2e63914c159c",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -816,
+        1072
+      ],
+      "id": "1f57b6fa-5632-4294-b738-205ddae23c9e",
+      "name": "Anthropic Chat Model2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "mZhq4gKSEAdKXbSd",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Knowledge base of founder support programs. Use this to look up specific programs, their stages (Explore, Develop, Grow), what they offer, who they are for, and the next step to apply, so you can recommend real programs by name.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        1072
+      ],
+      "id": "53eba2d1-818f-402e-9cb9-26656f71562b",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        1280
+      ],
+      "id": "a2db0d95-3e5d-49bb-90e3-8fd73211a8fe",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y4rZW2T8QiWNTeok",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2656,
+        544
+      ],
+      "id": "62b2329e-b027-4d6c-9996-032762fe4761",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -2208,
+        544
+      ],
+      "id": "a772b232-4476-4c03-a14d-2bbf3767c3e1",
+      "name": "Simple Vector Store1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        768
+      ],
+      "id": "039377df-9cd3-4751-921f-2a194807b5d4",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y4rZW2T8QiWNTeok",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.programs }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -2048,
+        944
+      ],
+      "id": "7db0473e-f45a-41b8-9a4c-3949a28a319b",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13326ed0-3b9f-4c05-88cc-07520d28e536",
+              "name": "programs",
+              "value": "FOUNDER SUPPORT PROGRAMS — KNOWLEDGE BASE (Illustrative programs for demonstration purposes)  STAGE: EXPLORE (just curious, no idea yet)  PROGRAM: Spark Sessions. Who it's for: Students and staff who are curious about entrepreneurship but don't yet have an idea. What it offers: Weekly drop-in workshops, founder guest talks, and small group discussions. No commitment, no application. The goal is exposure and inspiration. Format: 1-hour weekly sessions, runs all year. Free. Next step: Just show up to a session.  PROGRAM: Curiosity Labs. Who it's for: People who want hands-on exposure before committing to an idea. What it offers: Short themed challenges (a weekend or a week) where you work in a small team on a problem prompt. Low stakes, designed to help you discover what excites you. Format: Periodic weekend events. Free. Next step: Sign up for the next themed challenge.  STAGE: DEVELOP (has an early idea to test)  PROGRAM: Idea Studio. Who it's for: Founders with an early idea who need to test and shape it. What it offers: A structured 6-week program covering customer discovery, problem validation, and cheap experiments. Includes a mentor and a small peer cohort. Format: 6 weeks, one evening per week plus self-directed work. Light application required. Next step: Apply with a one-paragraph description of your idea.  PROGRAM: Validation Bootcamp. Who it's for: Founders who have an idea and want to pressure-test whether anyone actually wants it. What it offers: An intensive 2-day bootcamp focused on talking to potential customers and testing assumptions cheaply, before building anything. Format: 2-day intensive, runs each term. Application required. Next step: Apply and come ready to describe your idea and target customer.  STAGE: GROW (validated idea, ready to build a venture)  PROGRAM: Launch Accelerator. Who it's for: Founders with a validated idea and early traction, ready to build a real venture. What it offers: A 12-week accelerator with intensive mentoring, structured milestones, potential seed funding, and a demo day. Competitive entry. Format: 12 weeks, significant time commitment. Competitive application and interview. Next step: Apply with evidence of validation (early users, interviews, or a working prototype).  PROGRAM: Founder-in-Residence. Who it's for: Committed founders building full-time who need space, resources, and a peer network. What it offers: Desk space, ongoing mentoring, investor introductions, and a community of other full-time founders. Format: Ongoing. Application and commitment required. Next step: Apply once you're working on your venture seriously.  GENERAL GUIDANCE: If unsure which stage: No idea, just curious = EXPLORE (Spark Sessions, Curiosity Labs). Has an idea but hasn't tested it = DEVELOP (Idea Studio, Validation Bootcamp). Idea validated, ready to build = GROW (Launch Accelerator, Founder-in-Residence). The most common mistake is jumping straight to an accelerator with an untested idea. Most founders benefit from validating cheaply first.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2432,
+        544
+      ],
+      "id": "f756f458-680a-4525-b4b3-27f65e7b7978",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "47964bef-3992-4e07-b019-41750ef88ace",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41ab0f1fdfcf32a86ae90455e4c6957da87a7ec4b80d8bf4223bb4b6226e732d"
+  },
+  "nodeGroups": [],
+  "id": "PulvsL0G7exY9ZJO",
+  "tags": [
+    {
+      "updatedAt": "2026-06-23T14:37:00.015Z",
+      "createdAt": "2026-06-23T14:37:00.015Z",
+      "id": "7Yk92E7C8T7PDcGU",
+      "name": "Draft"
+    }
+  ]
+}
